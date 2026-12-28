@@ -26,9 +26,14 @@ const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''), g=(x,y,s,b,r=0)=>`
 const data='饺子|jiǎozi|пельмени|一份,包子|bāozi|булочка на пару|一个,面条|miàntiáo|лапша|一碗,汤|tāng|суп|一碗,苹果|píngguǒ|яблоко|一个,橙子|chéngzi|апельсин|一个,梨子|lízi|груша|一个,西瓜|xīguā|арбуз|一块,中国茶|Zhōngguó chá|китайский чай|一杯,果汁|guǒzhī|сок|一杯,咖啡|kāfēi|кофе|一杯,可乐|kělè|кола|一杯,比萨饼|bǐsàbǐng|пицца|一块,汉堡包|hànbǎobāo|гамбургер|一个,薯条|shǔtiáo|картофель фри|一份,沙拉|shālā|салат|一份'.split(',').map(x=>x.split('|'))
 function tree(x,y,s){return g(x,y,s,rep(4,k=>g(0,100-k*38,1-k*.12,p('M0 -88L-79 20Q0 55 79 20Z',k%2?'#146060':'#0d4c50')+p('M-79 20Q0 55 79 20L65 3Q0 31 -65 3Z','#cee9de')+e(-24,-4,7,7,R)+e(27,0,6,6,Y)))+t(0,-60,39,'★',Y))}
 function lantern(x,y,s){return g(x,y,s,p('M0 -180V90','none',Y,4)+p('M0 53V82','none',R,13)+e(0,0,48,47,'url(#red)')+e(0,0,28,47,'#ff803d')+rep(2,j=>p('M-18 '+(j?45:-45)+'h36','none',Y,9))+t(0,14,39,'福',W))}
+function placeLabel(i){
+const [zh,py,,unit]=data[i]
+const full=measurePy[unit]+' '+py
+return (pin?'<g class="reading">'+t(0,76,full.length>19?19:22,full,'#fff1b5','Times New Roman, serif')+'</g>':'')+t(0,pin?105:76,23,unit+zh)
+}
 function scene(home=false,orders=false){
 let cloth=['#bd343b','#006b66','#294d8c'][theme],list=home?[0,2,8,4,12,5]:menu
-return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="${orders?742:home?648:824}" style="height:auto" viewBox="0 0 1100 ${orders?742:home?648:824}"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#092b43"/><stop offset="1" stop-color="#53aaa5"/></linearGradient><radialGradient id="red"><stop stop-color="#ffad3d"/><stop offset="1" stop-color="#d62e32"/></radialGradient><pattern id="cloth" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M26 0L52 26L26 52L0 26Z" stroke="#fff" opacity=".08" fill="none"/><circle cx="26" cy="26" r="3" fill="white" opacity=".11"/></pattern></defs><rect width="1100" height="824" fill="url(#sky)"/>`+
+return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="${orders?742:home?648:pin?900:824}" style="height:auto" viewBox="0 0 1100 ${orders?742:home?648:pin?900:824}"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#092b43"/><stop offset="1" stop-color="#53aaa5"/></linearGradient><radialGradient id="red"><stop stop-color="#ffad3d"/><stop offset="1" stop-color="#d62e32"/></radialGradient><pattern id="cloth" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M26 0L52 26L26 52L0 26Z" stroke="#fff" opacity=".08" fill="none"/><circle cx="26" cy="26" r="3" fill="white" opacity=".11"/></pattern></defs><rect width="1100" height="824" fill="url(#sky)"/>`+
 rep(148,i=>e(i*179%1100,(i*i*31+17)%369,i%3+1,i%3+1,'#ffffff99'))+
 [239,861].map((x,k)=>g(x,110,1,rep(16,j=>g(0,0,1,p('M0 -26v-'+(j%2?18:32),'none',j%3?Y:'#ff8a71',3)+e(0,-69,3,3,W),22.5*j)))).join('')+
 p('M0 0Q550 98 1100 0','none','#082535',5)+rep(30,i=>e(i*38,5+i*38*(1100-i*38)/6170,6,8,[Y,W,'#ff8b67'][i%3]))+
@@ -36,11 +41,11 @@ p('M0 287Q230 233 485 305T1100 253V560H0Z','#cfe6dc')+
 tree(45,355,1.55)+tree(1050,355,1.58)+tree(550,343,.98)+lantern(86,70,.93)+lantern(1019,70,.93)+lantern(153,35,.47)+lantern(950,35,.47)+
 guests()+
 (home?t(550,107,53,'Новогодний ужин',W,'Times New Roman')+t(550,156,32,'新 年 快 乐',Y):t(550,105,53,'С Новым годом!',W,'Times New Roman')+t(550,142,chef.trim().length>10?17:23,chefLabel(),Y))+
-p('M0 529Q250 443 550 451Q850 443 1100 529V840H0Z',cloth,'#ffcb71',7)+p('M0 529Q250 443 550 451Q850 443 1100 529V840H0Z','url(#cloth)')+
+p('M0 529Q250 443 550 451Q850 443 1100 529V915H0Z',cloth,'#ffcb71',7)+p('M0 529Q250 443 550 451Q850 443 1100 529V915H0Z','url(#cloth)')+
 [433,630].map(x=>g(x,437,1,p('M0 19V41M-13 41H13','none','#78ccdf',4)+p('M-20 0Q-21 25 0 25Q21 25 20 0Z','#fcb952','#8ed8eb',4)+e(0,0,20,6,'#a1e2ee')+e(0,0,16,3,'#ffde81')+p('M-12 7l2 7','none',W,3))).join('')+
 (orders?settings():[0,1].map(i=>g(i?1020:80,575,1,e(0,0,40,13,'#651d3044')+p('M0 -9V-65','none',W,30)+e(0,-88,11,20,Y)+e(0,-84,5,12,W)+rep(9,k=>g(0,0,1,e(0,-28,10,26,k%2?'#22614c':'#398254')+e(0,-12,7,7,R),k*40)))).join('')+
-list.map((i,k)=>g(home?180+k*148:305+k%3*245,home?554+Math.abs(2.5-k)*10:546+Math.floor(k/3)*169,home?.91:1.04,e(0,12,78,43,'#46162755')+e(0,6,78,43,'#e7b67c')+e(0,0,78,43,W)+e(0,1,69,37,'#e2af62')+e(0,1,66,34,'#fffdf4')+g(0,-10,1,food(i))+(home?'':t(0,76,23,data[i][3]+data[i][0])))).join('')+
-'')+rep(24,k=>t(19+k*46,orders?739:home?646:821,20,k%2?'✦':'·',Y))+'</svg>'}
+list.map((i,k)=>g(home?180+k*148:305+k%3*245,home?554+Math.abs(2.5-k)*10:546+Math.floor(k/3)*(pin?207:169),home?.91:1.04,e(0,12,78,43,'#46162755')+e(0,6,78,43,'#e7b67c')+e(0,0,78,43,W)+e(0,1,69,37,'#e2af62')+e(0,1,66,34,'#fffdf4')+g(0,-10,1,food(i))+(home?'':placeLabel(i)))).join('')+
+'')+rep(24,k=>t(19+k*46,orders?739:home?646:pin?897:821,20,k%2?'✦':'·',Y))+'</svg>'}
 function mix(v){return v.sort(()=>Math.random()-.5)}
 const names=['','На ярмарке','Сколько?','Дегустация','Разговор','Моё меню','Праздник']
 data.push(...'寿司|shòusī|суши|一份,热狗|règǒu|хот-дог|一个,三明治|sānmíngzhì|сэндвич|一个,三文鱼|sānwényú|лосось|一块,鸡肉|jīròu|куриное мясо|一份,炒饭|chǎofàn|жареный рис|一份,炒面|chǎomiàn|жареная лапша|一份,海鲜|hǎixiān|морепродукты|一份,海鲜炒面|hǎixiān chǎomiàn|жареная лапша с морепродуктами|一份,鸡蛋|jīdàn|яйцо|一个,牛排|niúpái|стейк|一块,炸鸡|zhájī|жареная курица в панировке|一份,粥|zhōu|рисовая каша|一碗,油条|yóutiáo|жареная полоска теста|一根'.split(',').map(x=>x.split('|')))
@@ -80,7 +85,7 @@ if(page===7)return winter()
 if(!page){A.innerHTML=scene(true)+'<p>Познакомьтесь с семьёй Пеппы, посмотрите зимние истории и приготовьте угощение для каждого гостя.</p><div class="row">'+btn('Начать со словаря →','group=0;go(10)','go')+btn('Принять заказы','openOrders()','on')+btn('Составить меню','go(5)')+btn('Новогоднее бинго','go(13)')+'</div>';return}
 if(page===6){
 A.innerHTML=scene()+'<p>Назовите угощение и нажмите на него для проверки.</p><div class="row">'+btn('Накрыть ещё раз','newMenu()','on')+btn('Изменить стол','go(5)')+btn('Найти подарок','presents()')+btn('Салют','party()')+btn('Сохранить открытку','downloadCard()')+btn('Бинго →','go(13)','go')+'</div><div id="feedback"></div>'
-let svg=A.querySelector('svg');svg.onclick=ev=>{let pt=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());menu.forEach((i,k)=>{if(Math.abs(pt.x-305-k%3*245)<100&&Math.abs(pt.y-546-Math.floor(k/3)*169)<82)$('#feedback').innerHTML=caption(data[i][3]+data[i][0],measurePy[data[i][3]]+' '+data[i][1],data[i][2])})};return}
+let svg=A.querySelector('svg');svg.onclick=ev=>{let pt=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());menu.forEach((i,k)=>{if(Math.abs(pt.x-305-k%3*245)<100&&Math.abs(pt.y-546-(pin?22:0)-Math.floor(k/3)*(pin?207:169))<(pin?100:82))$('#feedback').innerHTML=caption(data[i][3]+data[i][0],measurePy[data[i][3]]+' '+data[i][1],data[i][2])})};return}
 if(page===5)return menuView()
 let q=sets[page][n],i=q[1],build=page===4
 let hintBox='<details><summary>Показать перевод</summary><p>'+q[0]+'</p></details>'
@@ -127,7 +132,7 @@ markup=markup.replaceAll('"'+path+'"','"'+dataURL+'"')
 let im=new Image()
 im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup)
 await im.decode()
-let c=document.createElement('canvas');c.width=2200;c.height=orders?1484:1648;c.getContext('2d').drawImage(im,0,0,2200,c.height);let a=document.createElement('a');a.href=c.toDataURL();a.download='新年快乐.png';a.click()
+let c=document.createElement('canvas');c.width=2200;c.height=orders?1484:pin?1800:1648;c.getContext('2d').drawImage(im,0,0,2200,c.height);let a=document.createElement('a');a.href=c.toDataURL();a.download='新年快乐.png';a.click()
 }catch(e){alert('Не все картинки загрузились. Попробуйте сохранить открытку ещё раз.')}
 }
 const pics={"santa": "media/pics-santa.webp", "car": "media/pics-car.webp", "sleigh": "media/pics-sleigh.webp", "cook": "media/pics-cook.webp", "night": "media/pics-night.webp", "leave": "media/pics-leave.webp", "crumb": "media/pics-crumb.webp", "tree": "media/pics-tree.webp", "gift": "media/pics-gift.webp", "building": "media/pics-building.webp", "cold": "media/pics-cold.webp", "all": "media/pics-all.webp", "snow": "media/pics-snow.webp", "balls": "media/pics-balls.webp", "man": "media/pics-man.webp", "party": "media/pics-party.webp", "visit": "media/pics-visit.webp", "pudding": "media/pics-pudding.webp", "family": "media/pics-family.jpeg", "bed": "media/pics-bed.jpeg", "lost": "media/pics-lost.jpeg", "parents": "media/pics-parents.jpeg"}
