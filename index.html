@@ -191,7 +191,7 @@ talk.pause();window.speechSynthesis?.cancel?.()
 if(wordAudio[i]){talk.src=wordAudio[i];talk.playbackRate=1;talk.play().catch(()=>{});return}
 if(window.speechSynthesis){let u=new SpeechSynthesisUtterance(vocab[i][0]);u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u)}
 }
-let group=0,member=0,stage=0,answerSeq=[],locked=false
+let storyOpen=false,group=0,member=0,stage=0,answerSeq=[],locked=false
 function prepare(){
 let groups=[[0,1,2,5,6,11],[3,4,18,20,22,23,30],[7,8,9,10,27,19,21,28,29]]
 A.innerHTML='<div class="small">第一步　·　ПЕРЕД ПРОСМОТРОМ</div><h1>Праздничный словарь</h1><p>Нажмите на карточку, послушайте слово и повторите вслух.</p><div class="row">'+['Праздник','За столом','На снегу'].map((v,i)=>btn(v,'group='+i+';prepare()',group===i?'on':'')).join('')+'</div><div class="pictures">'+groups[group].map(clickWord).join('')+'</div><div class="ticket">'+[caption('您想要什么礼物？','Nín xiǎng yào shénme lǐwù?','Какой подарок вы хотите?'),caption('布丁甜吗？','Bùdīng tián ma?','Пудинг сладкий?'),caption('下雪了，您想做什么？','Xià xuě le, nín xiǎng zuò shénme?','Пошёл снег. Что вы хотите сделать?')][group]+'</div>'+btn(group<2?'Следующая тема →':'Познакомиться с семьёй →',group<2?'group++;prepare();window.scrollTo(0,0)':'go(11)','go')
@@ -222,8 +222,9 @@ const quiz=[
 ['building','他们在做什么？','Tāmen zài zuò shénme?','Что делают дети из снежных комьев?', [3,2,8],8,153,'Из снежных комьев получился снеговик.'],
 ['man','帽子和围巾是谁的？','Màozi hé wéijīn shì shéi de?','Чьи шапка и шарф на снеговике?', [16,14,15],16,238,'Папа вышел без шапки и шарфа. Предложите ему горячий напиток.']]
 vocab.push(['点心和饮料','diǎnxin hé yǐnliào','угощение и напиток','leave',60,87,46,32],['苹果','píngguǒ','яблоко'],['西瓜','xīguā','арбуз'],['橙子','chéngzi','апельсин'])
-function quest(k=0){stage=k;locked=false;answerSeq=[];go(7)}
+function quest(k=0){storyOpen=false;stage=k;locked=false;answerSeq=[];go(7)}
 function winter(){
+if(storyOpen)return showStoryCards()
 let [pic,z,py,ru,opts,correct,time]=quiz[stage],f=Math.floor(stage/3)
 A.innerHTML='<div class="small">'+films[f]+'　·　'+(stage%3+1)+' / 3</div><h1>'+z+'</h1><div class="py">'+py+'</div><p>'+ru+'</p><div class="cinemaPic"><img class="still" src="'+pics[pic]+'">'+btn('Пересмотреть сцену','cinema('+f+','+time+',true)')+'</div><div class="pictures answers">'+opts.map(i=>btn(i<31?word(i):icon([4,7,5][i-31])+caption(...vocab[i]),'reply(this,'+i+')')).join('')+'</div><div id="feedback" aria-live="polite"></div>'
 if(locked)reply(null,correct)
@@ -232,13 +233,19 @@ function reply(b,j){
 let q=quiz[stage],box=$('#feedback')
 if(j!==q[5]){b.classList.add('bad');box.textContent='Пересмотрите сцену и выберите другую картинку.';return}
 locked=true;A.querySelectorAll('.answers button').forEach((el,k)=>{el.disabled=true;el.classList.toggle('right',q[4][k]===j)})
-box.innerHTML='Верно! '+q[7]+'<br><br>'+btn(stage%3===2?'Собрать историю →':'Следующий кадр →',stage%3===2?'timeline()':'quest('+(stage+1)+')','go')
+box.innerHTML='Верно! '+q[7]+'<br><br>'
+const next=document.createElement('button')
+next.type='button'
+next.className='go'
+next.textContent=stage%3===2?'Собрать историю →':'Следующий кадр →'
+next.onclick=()=>{if(stage%3===2){storyOpen=true;showStoryCards();A.scrollIntoView({block:'start'})}else quest(stage+1)}
+box.appendChild(next)
 }
-function timeline(){
+function showStoryCards(){
 let f=Math.floor(stage/3),seq=[[0,18,22],[4,20,5],[21,19,29]][f]
 A.innerHTML='<h1>Что было сначала?</h1><p>Выберите три кадра в том порядке, в котором они появились в серии.</p><div class="pictures">'+[seq[2],seq[0],seq[1]].map(i=>btn((answerSeq.includes(i)?'<b>'+(answerSeq.indexOf(i)+1)+'</b>':'')+word(i),'chronology('+i+','+seq[answerSeq.length]+')',answerSeq.includes(i)?'chosen':'')).join('')+'</div><div id="feedback">'+(answerSeq.length===3?'История собрана! '+btn(f===2?'На ярмарку →':'Выбрать серию →',f===2?'go(1)':'go(12)','go'):'')+'</div>'
 }
-function chronology(i,j){if(answerSeq.includes(i))return;if(i!==j){$('#feedback').textContent='Вспомните, что было раньше.';return}answerSeq.push(i);timeline()}
+function chronology(i,j){if(answerSeq.includes(i))return;if(i!==j){$('#feedback').textContent='Вспомните, что было раньше.';return}answerSeq.push(i);showStoryCards()}
 
 function presents(){
 page=8;render();window.scrollTo(0,0)
